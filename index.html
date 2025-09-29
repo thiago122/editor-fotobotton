@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Editor + Galeria + PDF A4</title>
+
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Seu CSS por último para sobrepor estilos quando necessário -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="bg-gray-50 text-gray-900">
+    <div id="layout" class="">
+        <!-- Galeria (fica em cima) -->
+        <section id="galleryPanel" aria-label="Galeria" class="flex bg-white border-b border-b-gray-200 p-3">
+
+            <div id="galleryControls" class="flex flex-wrap items-center gap-2">
+                <input id="galleryInput" type="file" accept="image/*" multiple class="hidden">
+                <button id="galleryImportJsonBtn" class="hidden">Importar JSON(s)</button>
+                <input id="galleryImportJsonInput" type="file" accept="application/json" multiple style="display:none">
+                <button id="generatePdfBtn"
+                    class="rounded bg-gray-500 hover:bg-gray-400 text-white px-2 py-1.5 text-sm">PDF</button>
+                <button id="galleryExportJsonBtn"
+                    class="rounded bg-gray-500 hover:bg-gray-400 text-white px-2 py-1.5 text-sm">Exportar</button>
+                <button id="galleryImportAllBtn"
+                    class="rounded bg-gray-500 hover:bg-gray-400 text-white px-2 py-1.5 text-sm">Importar</button>
+                <input id="galleryImportAllInput" type="file" accept="application/json" style="display:none">
+                <div id="dropZone"
+                    class="px-3 py-1.5 rounded bg-gray-700 hover:bg-gray-400 text-white text-sm cursor-pointer">
+                    + imagens
+                </div>
+
+                
+            </div>
+        </section>
+
+        <div class="grid grid-cols-2 lg:grid-cols-5 m-3 max-w-[1280px] mx-auto" id="galleryGrid"></div>
+        <!-- Editor (fica embaixo) -->
+        <section aria-label="Editor" id="modal-editor" class="fixed inset-0 bg-gray-500 opacity-0 z-[-1]">
+
+
+            <div id="controls" role="toolbar" aria-label="Controles do editor"
+                class="flex justify-between bg-white border-b border-b-gray-200 p-1">
+
+                <div class="flex gap-2">
+                    <input class="hidden" id="fileInput" type="file" accept="image/*" multiple>
+                    <button id="add-images" class="rounded bg-gray-100 hover:bg-gray-300 text-gray-900 p-0 md:px-2 md:py-1 text-xs md:text-sm">
+                        + imagens
+                    </button>
+                    <button id="exportBtn" class="rounded bg-gray-100 hover:bg-gray-300 text-gray-900 p-0 md:px-2 md:py-1 text-xs md:text-sm">
+                        download
+                    </button>
+
+                    <button class="flex items-center gap-2 rounded bg-gray-100 hover:bg-gray-300 text-gray-900 px-2 text-sm cursor-default">
+                        fundo <input class="!p-0" id="bgColorInput" type="color" value="#ffffff" />
+                    </button>
+                    <button id="previewExportBtn" class="hidden">Preview PNG</button>
+                    <button id="exportJsonBtn" class="hidden">Exportar JSON</button>
+                    <button id="importJsonBtn" class="hidden">Importar JSON</button>
+                    <input id="importJsonInput" type="file" accept="application/json" style="display:none">
+                    
+<!-- Controles de Texto -->
+<div class="flex flex-wrap items-center gap-2">
+  <input id="textInput" type="text" placeholder="Digite o texto"
+         class="border rounded px-2 py-1" style="min-width: 220px;" />
+
+  <select id="textFont" class="border rounded px-2 py-1">
+    <option value="system-ui, Arial, sans-serif">System UI</option>
+    <option value="Arial, sans-serif">Arial</option>
+    <option value="Inter, system-ui, Arial, sans-serif">Inter</option>
+    <option value="Georgia, serif">Georgia</option>
+    <option value="Courier New, monospace">Courier New</option>
+  </select>
+
+<label class="flex items-center gap-2">
+  Peso
+  <select id="textWeight" class="border rounded px-2 py-1">
+    <option value="100">100</option>
+    <option value="200">200</option>
+    <option value="300">300</option>
+    <option value="400" selected>400 (Normal)</option>
+    <option value="500">500</option>
+    <option value="600">600</option>
+    <option value="700">700 (Bold)</option>
+    <option value="800">800</option>
+    <option value="900">900</option>
+  </select>
+</label>
+
+<!-- Sombra do texto -->
+<div class="flex flex-wrap items-center gap-2">
+  <label class="flex items-center gap-2">
+    Sombra
+    <input id="textShadowColor" type="color" value="#000000" class="w-10 h-10 p-0 border rounded" />
+  </label>
+
+  <label class="flex items-center gap-2">
+    Blur
+    <input id="textShadowBlur" type="number" min="0" max="100" value="0" class="border rounded px-2 py-1 w-20" />
+  </label>
+
+  <label class="flex items-center gap-2">
+    Offset X
+    <input id="textShadowOffsetX" type="number" min="-200" max="200" value="0" class="border rounded px-2 py-1 w-20" />
+  </label>
+
+  <label class="flex items-center gap-2">
+    Offset Y
+    <input id="textShadowOffsetY" type="number" min="-200" max="200" value="0" class="border rounded px-2 py-1 w-20" />
+  </label>
+</div>
+  <label class="flex items-center gap-2">
+    Tam.
+    <input id="textSize" type="number" min="4" max="512" value="64" class="border rounded px-2 py-1 w-20" />
+  </label>
+
+  <label class="flex items-center gap-2">
+    Cor
+    <input id="textColor" type="color" value="#000000" class="w-10 h-10 p-0 border rounded" />
+  </label>
+
+  <button id="textAddBtn" class="px-3 py-1 rounded bg-black text-white">
+    Adicionar Texto
+  </button>
+</div>
+
+
+
+
+                    <label class="hidden">Overlay
+                        <input id="overlayToggle" type="checkbox" checked />
+                    </label>
+
+                    <label class="hidden">Opacidade
+                        <input id="overlayOpacity" type="range" min="0" max="1" step="0.05" value="0.5" />
+                    </label>
+                </div>
+                <div class="flex justify-end">
+                    
+                    <button id="toggleCamadasBtn" class="rounded bg-gray-1 text-gray-7 p-1 md:px-2 md:py-1 text-xs text-sm">Camadas</button>
+                    <button id="cancelEditBtn" class="rounded bg-gray-1 text-gray-7 p-1 md:px-2 md:py-1 text-xs text-sm">cancel</button>
+                    <button id="saveToGalleryBtn" disabled class="rounded bg-green-600 text-white p-1 md:px-2 md:py-1 text-xs text-sm">salvar</button>
+                </div>
+
+            </div>
+
+            <div id="editorBar" class="hidden flex flex-wrap items-center gap-2 my-2">
+                <span id="currentItemLabel" class="hidden">Nenhum item da galeria aberto</span>
+            </div>
+
+            <div id="wrapper" aria-label="Área do editor"
+                class="bg-gray-100 overflow-hidden relative">
+                <canvas id="canvas"></canvas>
+
+                <!-- Overlay de referência (quadrado central) -->
+                <div id="overlayReference" aria-hidden="true">
+                    <div class="ov-pad">
+                        <div class="ov-box"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="camadasList" aria-live="polite" aria-relevant="additions removals" class="mt-3 !hidden"></div>
+
+        </section>
+    </div>
+
+    <!-- jsPDF (CDN) deve vir antes do print.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <!-- Gerador de PDF (auto-bind no #generatePdfBtn) -->
+    <script src="print.js"></script>
+
+    <!-- App modular -->
+    <script type="module" src="src/main.js?v=1"></script>
+</body>
+
+</html>
